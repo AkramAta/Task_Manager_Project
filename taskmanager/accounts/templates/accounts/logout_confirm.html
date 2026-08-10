@@ -1,0 +1,44 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}Logout — Task Manager{% endblock %}
+
+{% block content %}
+
+<div style="
+    max-width: 480px;
+    margin: 60px auto;
+    background: #111827;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+">
+
+    <h2 style="font-size: 24px; color: #f8fafc; margin-bottom: 12px;">
+        Log Out
+    </h2>
+
+    <p style="color: #64748b; margin-bottom: 28px;">
+        Are you sure you want to log out, <strong style="color:#e2e8f0;">{{ user.username }}</strong>?
+    </p>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+
+        <div style="display:flex; gap:12px; justify-content:center;">
+
+            <button type="submit" class="btn btn-danger">
+                Yes, Log Out
+            </button>
+
+            <a href="{% url 'task_list' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

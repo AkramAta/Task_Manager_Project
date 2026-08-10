@@ -1,0 +1,490 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}
+    {{ task.title }} | Task Manager
+{% endblock %}
+
+{% block content %}
+
+<div class="detail-page">
+
+    <!-- Back Button -->
+
+    <a href="{% url 'task_list' %}" class="back">
+        ← Back to Tasks
+    </a>
+
+
+    <!-- Main Card -->
+
+    <div class="detail-card">
+
+        <!-- Header -->
+
+        <div class="detail-header">
+
+            <div class="detail-heading">
+
+                <div class="detail-category">
+
+                    <span class="category-dot"></span>
+
+                    {% if task.category %}
+                        {{ task.category.name }}
+                    {% else %}
+                        Uncategorized
+                    {% endif %}
+
+                </div>
+
+
+                <h1 class="detail-title">
+                    {{ task.title }}
+                </h1>
+
+            </div>
+
+
+            <!-- Status -->
+
+            <div>
+
+                {% if task.completed %}
+
+                    <span class="badge completed">
+                        ✓ Completed
+                    </span>
+
+                {% else %}
+
+                    <span class="badge pending">
+                        ◷ Pending
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Description -->
+
+        <div class="description-section">
+
+            <div class="section-label">
+                DESCRIPTION
+            </div>
+
+            <p class="detail-description">
+
+                {% if task.description %}
+                    {{ task.description }}
+                {% else %}
+                    No description provided for this task.
+                {% endif %}
+
+            </p>
+
+        </div>
+
+
+        <!-- Information -->
+
+        <div class="section-label">
+            TASK INFORMATION
+        </div>
+
+
+        <div class="detail-grid">
+
+
+            <!-- Category -->
+
+            <div class="info-box">
+
+                <div class="info-icon">
+                    ◈
+                </div>
+
+                <div>
+
+                    <div class="info-label">
+                        CATEGORY
+                    </div>
+
+                    <div class="info-value">
+
+                        {% if task.category %}
+                            {{ task.category.name }}
+                        {% else %}
+                            Uncategorized
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Priority -->
+
+            <div class="info-box">
+
+                <div class="info-icon">
+                    !
+                </div>
+
+                <div>
+
+                    <div class="info-label">
+                        PRIORITY
+                    </div>
+
+                    <div class="info-value">
+                        {{ task.priority }}
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Due Date -->
+
+            <div class="info-box">
+
+                <div class="info-icon">
+                    ◷
+                </div>
+
+                <div>
+
+                    <div class="info-label">
+                        DUE DATE
+                    </div>
+
+                    <div class="info-value">
+
+                        {% if task.due_date %}
+                            {{ task.due_date }}
+                        {% else %}
+                            No deadline
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <!-- Tags -->
+
+        <div class="tags-section">
+
+            <div class="section-label">
+                TAGS
+            </div>
+
+
+            <div class="tags">
+
+                {% for tag in task.tags.all %}
+
+                    <span class="tag">
+                        #{{ tag.name }}
+                    </span>
+
+                {% empty %}
+
+                    <span class="no-tags">
+                        No tags assigned
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Actions -->
+
+        {% if user.is_authenticated and task.owner == user %}
+
+            <div class="detail-actions">
+
+                <a
+                    href="{% url 'task_update' task.id %}"
+                    class="btn btn-secondary"
+                >
+                    ✏ Edit Task
+                </a>
+
+
+                <a
+                    href="{% url 'task_delete' task.id %}"
+                    class="btn btn-danger"
+                >
+                    🗑 Delete Task
+                </a>
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+</div>
+
+
+<style>
+
+    /* Detail Page */
+
+    .detail-page {
+        max-width: 950px;
+        margin: 0 auto;
+    }
+
+
+    /* Header */
+
+    .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 25px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid #1e293b;
+    }
+
+
+    .detail-heading {
+        flex: 1;
+    }
+
+
+    .detail-category {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #38bdf8;
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        margin-bottom: 12px;
+    }
+
+
+    .category-dot {
+        width: 8px;
+        height: 8px;
+        background: #38bdf8;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+
+    .detail-title {
+        font-size: 40px;
+        line-height: 1.15;
+        margin: 0;
+        color: #f8fafc;
+    }
+
+
+    /* Description */
+
+    .description-section {
+        padding: 28px 0;
+        border-bottom: 1px solid #1e293b;
+    }
+
+
+    .section-label {
+        color: #64748b;
+        font-size: 11px;
+        font-weight: bold;
+        letter-spacing: 1.2px;
+        margin-bottom: 12px;
+    }
+
+
+    .detail-description {
+        margin: 0;
+        color: #cbd5e1;
+        font-size: 16px;
+        line-height: 1.8;
+        white-space: pre-line;
+    }
+
+
+    /* Information */
+
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 18px;
+    }
+
+
+    .info-box {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        padding: 20px;
+        transition: 0.2s;
+    }
+
+
+    .info-box:hover {
+        border-color: #334155;
+        transform: translateY(-2px);
+    }
+
+
+    .info-icon {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #172554;
+        color: #38bdf8;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+
+    .info-label {
+        color: #64748b;
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: 0.8px;
+        margin-bottom: 6px;
+    }
+
+
+    .info-value {
+        color: #f8fafc;
+        font-size: 15px;
+        font-weight: bold;
+    }
+
+
+    /* Tags */
+
+    .tags-section {
+        padding-top: 28px;
+    }
+
+
+    .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+
+    .tag {
+        background: #1e293b;
+        border: 1px solid #334155;
+        color: #cbd5e1;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        transition: 0.2s;
+    }
+
+
+    .tag:hover {
+        background: #273449;
+        color: #38bdf8;
+    }
+
+
+    .no-tags {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+
+    /* Buttons */
+
+    .detail-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #1e293b;
+    }
+
+
+    .btn-secondary {
+        background: #1e293b;
+        color: #e2e8f0;
+    }
+
+
+    .btn-secondary:hover {
+        background: #334155;
+    }
+
+
+    .btn-danger {
+        background: #7f1d1d;
+        color: #fecaca;
+    }
+
+
+    .btn-danger:hover {
+        background: #991b1b;
+    }
+
+
+    /* Responsive */
+
+    @media (max-width: 700px) {
+
+        .detail-header {
+            flex-direction: column;
+        }
+
+
+        .detail-title {
+            font-size: 30px;
+        }
+
+
+        .detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+
+        .detail-actions {
+            flex-direction: column;
+        }
+
+
+        .detail-actions .btn {
+            text-align: center;
+        }
+
+    }
+
+</style>
+
+{% endblock %}

@@ -1,0 +1,346 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}
+Task Manager
+{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+
+    <h1>
+        {% if query %}
+            Search Results
+        {% elif user.is_superuser %}
+            All Users' Tasks
+        {% else %}
+            My Tasks
+        {% endif %}
+    </h1>
+
+    <p>
+        Organize your work, manage your priorities,
+        and keep everything under control.
+    </p>
+
+</div>
+
+
+<!-- SEARCH -->
+
+<div class="search-box">
+
+    <form
+        method="GET"
+        action="{% url 'task_list' %}"
+        class="search-form"
+    >
+
+        <input
+            type="text"
+            name="search"
+            placeholder="Search tasks by title..."
+            value="{{ search_query|default:'' }}"
+        >
+
+        <button
+            class="btn"
+            type="submit"
+        >
+            Search
+        </button>
+
+    </form>
+
+</div>
+
+
+<!-- MAIN LAYOUT -->
+
+<div class="layout">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-title">
+            Categories
+        </div>
+
+
+        <!-- ALL TASKS -->
+
+        <a
+            href="{% url 'task_list' %}"
+            class="category-link"
+        >
+
+            <span class="category-icon">
+                ▦
+            </span>
+
+            All Tasks
+
+        </a>
+
+
+        <!-- CATEGORIES -->
+
+        {% for category in categories %}
+
+            <a
+                href="{% url 'task_list' %}?category={{ category.id }}"
+                class="category-link"
+            >
+
+                <span class="category-icon">
+                    ◈
+                </span>
+
+                {{ category.name }}
+
+            </a>
+
+        {% empty %}
+
+            <p style="color:#64748b;">
+                No categories yet.
+            </p>
+
+        {% endfor %}
+
+
+    </aside>
+
+
+    <!-- TASKS -->
+
+    <section>
+
+
+        {% if tasks %}
+
+            <div class="tasks-grid">
+
+
+                {% for task in tasks %}
+
+                    <div class="task-card">
+
+
+                        <!-- HEADER -->
+
+                        <div class="task-header">
+
+                            <div class="task-title">
+                                {{ task.title }}
+                            </div>
+
+
+                            {% if task.completed %}
+
+                                <span class="badge completed">
+                                    Completed
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge pending">
+                                    Pending
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- OWNER BADGE (superuser only) -->
+
+                        {% if user.is_superuser %}
+
+                            <div style="margin-bottom:10px;">
+                                <span style="
+                                    background:#1e1b4b;
+                                    color:#a5b4fc;
+                                    font-size:11px;
+                                    font-weight:bold;
+                                    padding:4px 10px;
+                                    border-radius:20px;
+                                    letter-spacing:0.5px;
+                                ">
+                                    👤 {{ task.owner.username }}
+                                </span>
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- DESCRIPTION -->
+
+                        <p class="task-description">
+
+                            {% if task.description %}
+
+                                {{ task.description|truncatewords:20 }}
+
+                            {% else %}
+
+                                No description provided.
+
+                            {% endif %}
+
+                        </p>
+
+
+                        <!-- CATEGORY -->
+
+                        {% if task.category %}
+
+                            <span class="badge category-badge">
+
+                                {{ task.category.name }}
+
+                            </span>
+
+                        {% endif %}
+
+
+                        <!-- TAGS -->
+
+                        {% if task.tags.exists %}
+
+                            <div class="tags">
+
+                                {% for tag in task.tags.all %}
+
+                                    <span class="tag">
+                                        #{{ tag.name }}
+                                    </span>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <!-- META -->
+
+                        <div class="task-meta">
+
+                            <span>
+                                Priority:
+                                {{ task.priority }}
+                            </span>
+
+
+                            {% if task.due_date %}
+
+                                <span>
+                                    Due:
+                                    {{ task.due_date }}
+                                </span>
+
+                            {% else %}
+
+                                <span>
+                                    No deadline
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <!-- DETAILS -->
+
+                        <a
+                            href="{% url 'task_detail' task.id %}"
+                            class="view-btn"
+                        >
+                            View Details →
+                        </a>
+
+
+                        <!-- EDIT / DELETE -->
+
+                        {% if user.is_authenticated and task.owner == user or user.is_superuser %}
+
+                            <div
+                                style="
+                                    display:flex;
+                                    gap:10px;
+                                    margin-top:18px;
+                                "
+                            >
+
+                                <a
+                                    href="{% url 'task_update' task.id %}"
+                                    class="btn btn-secondary"
+                                >
+                                    ✏ Edit
+                                </a>
+
+
+                                <a
+                                    href="{% url 'task_delete' task.id %}"
+                                    class="btn btn-danger"
+                                >
+                                    🗑 Delete
+                                </a>
+
+                            </div>
+
+                        {% endif %}
+
+
+                    </div>
+
+                {% endfor %}
+
+
+            </div>
+
+
+        {% else %}
+
+
+            <!-- EMPTY STATE -->
+
+            <div class="empty">
+
+                <h2>
+                    No Tasks Found
+                </h2>
+
+                <p>
+                    There are no tasks to display right now.
+                </p>
+
+
+                {% if user.is_authenticated %}
+
+                    <br>
+
+                    <a
+                        href="{% url 'task_create' %}"
+                        class="btn"
+                    >
+                        + Create Your First Task
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+
+        {% endif %}
+
+
+    </section>
+
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "tasks/base.html" %}
+
+{% block title %}
+    Delete Task
+{% endblock %}
+
+
+{% block content %}
+
+<div class="form-container">
+
+    <div class="form-card">
+
+        <h1>Delete Task</h1>
+
+        <p style="color:#94a3b8; margin-bottom:25px;">
+
+            Are you sure you want to delete
+
+            <strong style="color:white;">
+                "{{ task.title }}"
+            </strong>?
+
+        </p>
+
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="form-actions">
+
+                <button
+                    type="submit"
+                    class="btn btn-danger"
+                >
+                    Yes, Delete
+                </button>
+
+
+                <a
+                    href="{% url 'task_list' %}"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
